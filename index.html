@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KARA</title>
+<meta name="description" content="KARA — таймеры дропов с голосом и маленьким окном">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--card:#171c24;--ink:#f2f5f8;--dim:#6c7685;--warn:#ff3b3b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px}
+header{display:flex;align-items:center;gap:8px}
+header h1{font-size:15px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button.off{background:#3a1216;color:#ff9a9a}
+header button{background:var(--card);color:var(--ink);border:0;border-radius:10px;font:500 14px Rubik,sans-serif;min-height:44px;padding:0 10px;white-space:nowrap}
+#stage{display:grid}
+#stage .away{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--card);border-radius:16px;color:var(--dim);font-size:18px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px}
+#grid .c.wide{grid-row:5;grid-column:1 / span 2}
+#words details{background:#0b0e13;border:2px solid #2b3340;border-radius:10px;margin:6px 0}
+#words details[open]{border-color:#3d4a5c}
+#words summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;font-size:16px;font-weight:600}
+#words summary::-webkit-details-marker{display:none}
+#words summary em{font-style:normal;font-weight:500;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#words summary em.has{color:#7dff9b}
+#words summary::after{content:"▾";color:var(--dim);flex:none}
+#words details[open] summary::after{content:"▴"}
+#words .wb{padding:0 12px 6px}
+#words .w5{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+#set #words .w5 input.tx{width:100%}
+#set input.tx{width:150px;font:600 18px Rubik,sans-serif;background:#171c24;color:var(--ink);border:2px solid #2b3340;border-radius:10px;padding:8px;text-align:center}
+#set label.big{font-size:18px;font-weight:700;padding:4px 0 12px}
+.c{position:relative;background:var(--card);border-radius:16px;border:4px solid var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden;cursor:pointer}
+.c b{font-weight:800;font-size:clamp(12px,3.6vw,26px);text-align:center;line-height:1.05}
+.c i{font-style:normal;font-weight:800;font-size:clamp(34px,13vw,110px);line-height:1;color:var(--dim);font-variant-numeric:tabular-nums}
+.c small{font-size:clamp(11px,2.6vw,16px);color:var(--dim)}
+.c .rg{position:absolute;left:50%;top:55%;height:76%;max-width:96%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+.c small{display:none}
+.c .rg circle{fill:none;stroke-width:6}
+.c .rg .tr{stroke:#2a3445}
+.c .rg .pr{stroke:currentColor;stroke-linecap:round}
+.c.soon .rg .pr{stroke:var(--warn)}
+.c img{position:absolute;left:50%;top:55%;height:58%;max-width:74%;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;transition:filter .25s,transform .25s}
+.c b,.c i,.c small{position:relative;z-index:1;text-shadow:0 2px 6px #000,0 0 14px #000}
+.c i{margin:auto 0}
+.c.run img{filter:grayscale(1) brightness(.4)}
+.c.soon img{filter:grayscale(.3) brightness(.6)}
+.c.ok img{transform:translate(-50%,-50%) scale(1.06)}
+.c .bar{display:none;z-index:1;position:absolute;left:0;bottom:0;height:6px;background:currentColor;opacity:.8}
+.c.run i{color:var(--ink)}
+.c.soon{border-color:var(--warn);animation:bl .5s steps(2) infinite}
+.c.soon i{color:var(--warn)}
+.c.ok{background:#10301b}
+.c.ok i{color:#7dff9b}
+@keyframes bl{50%{background:#3a1216}}
+#mic{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;background:#1d2430;border-radius:10px;border:3px solid #1d2430;cursor:pointer;touch-action:none;max-width:45%}
+#mic svg{width:24px;height:24px;flex:none;fill:var(--dim)}
+#mic span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mic.on{border-color:var(--warn);background:#2a1418}
+#mic.on svg{fill:var(--warn)}
+#mic span{font-size:clamp(11px,2.6vw,15px);color:var(--dim);text-align:center;padding:0 4px}
+footer{min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:12px;padding:6px 10px;font-size:16px;text-align:center}
+footer.good{color:#7dff9b}footer.bad{color:#ff7b7b}
+#set{position:fixed;inset:0;background:rgba(5,7,10,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#set.open{display:flex}
+#set>div{background:var(--card);border-radius:16px;padding:18px;width:min(420px,100%);max-height:90dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#set h2{margin:0 0 12px;font-size:20px}
+#set label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:16px}
+#set input[type=number]{width:90px;font:600 18px Rubik,sans-serif;background:#0b0e13;color:var(--ink);border:2px solid #2b3340;border-radius:10px;padding:8px;text-align:center}
+#set input[type=checkbox]{width:26px;height:26px}
+#set h2.hi{display:flex;align-items:center;gap:10px}
+#set button.info{width:30px;height:30px;min-height:0;margin:0;padding:0;border:2px solid #3ddc84;border-radius:6px;background:transparent;color:#3ddc84;font:700 17px Rubik,sans-serif;line-height:1;flex:none}
+#set .infotxt b{color:#fff}
+#set .infotxt{margin:-4px 0 12px;padding:10px 12px;border:2px solid #3ddc84;border-radius:10px;color:#c9f7da;font-size:15px}
+#secs .row{display:grid;grid-template-columns:1fr 78px 78px;align-items:center;gap:8px;padding:6px 0;font-size:16px}
+#secs .row input[type=number]{width:78px}
+#secs .hd{font-size:14px;color:var(--dim)}
+#secs .hd{align-items:end}
+#set #secs .colinfo{margin:0 0 8px;font-size:14px;color:var(--dim)}
+#secs .colinfo b{color:var(--ink)}
+#secs .hd label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;font-size:12px;line-height:1.15;text-align:center;justify-content:center;hyphens:manual}
+#secs input.off{opacity:.45}
+#set p{color:var(--dim);font-size:14px;margin:12px 0}
+#set .clip{display:flex;align-items:center;gap:6px;padding:6px 0;font-size:15px;flex-wrap:wrap}
+#set .clip span{flex:1;min-width:6em}
+#set .clip em{font-style:normal;color:var(--dim);font-size:13px;width:100%}
+#set .clip em.has{color:#7dff9b}
+#set button.sm{width:auto;min-height:40px;margin:0;padding:0 10px;font-size:14px;background:#2a3445}
+#set button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#2d6cff;color:#fff;font:700 17px Rubik,sans-serif}
+button:focus-visible,.c:focus-visible,#mic:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+@media (orientation:landscape){.c i{font-size:clamp(30px,9vh,110px)}.c b{font-size:clamp(12px,3.4vh,26px)}}
+@media (prefers-reduced-motion:reduce){.c.soon{animation:none;background:#3a1216}}
+body.pip{height:100vh}
+body.pip #grid{height:100vh;gap:4px;padding:4px}
+body.pip #grid .c{border-width:3px;border-radius:12px}
+#grid.fit .c{container-type:size}
+#grid.fit .c b{font-size:clamp(9px,min(10.5cqw,15cqh),40px)}
+#grid.fit .c i{font-size:clamp(20px,min(36cqw,36cqh),220px)}
+#show .sr{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-bottom:1px solid #222b37}
+#show.one .sr{grid-template-columns:1fr 84px}
+#show.one .w{display:none}
+#show .sr>*{margin:0;padding:0}
+#show .sr span{font-size:16px;font-weight:600}
+#show .sr.hd span{color:var(--dim);font-size:14px;text-align:center;padding:6px 0}
+#show .sr.hd span:first-child{text-align:left}
+#show .sr label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer}
+#showHint{color:var(--dim);font-size:14px;margin:8px 0 14px}
+@media (max-width:520px){header{gap:6px}header h1{display:none}header button{flex:1 1 auto;min-width:max-content;padding:0 8px;font-size:13px}#mic{flex:1 1 60px;padding:0 6px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Дропы</h1>
+    <div id="mic" tabindex="0" role="button" aria-label="Зажми и говори"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg><span id="micTxt">держи</span></div>
+    <button id="snd" type="button" aria-pressed="true">Звук вкл</button>
+    <button id="all" type="button">Сброс</button>
+    <button id="pipBtn" type="button" hidden>Окно</button>
+    <button id="gear" type="button">Время</button>
+  </header>
+  <div id="stage"><div id="grid"></div></div>
+  <footer id="msg">Тап по карточке — старт. Держи палец 1 сек — сброс.</footer>
+</div>
+
+<div id="set" role="dialog" aria-modal="true" aria-label="Настройки">
+  <div id="pMain">
+    <button id="close2" type="button" style="margin:0 0 14px">Готово</button>
+    <h2 class="hi">Что показывать</h2>
+    <div id="show"></div>
+    <p id="showHint"></p>
+    <h2 class="hi">Слова для дропов <button type="button" class="info" id="infoLs" aria-expanded="false" aria-label="Что это">i</button></h2>
+    <p id="infoLsTxt" class="infotxt" hidden>Нажмите на дроп — он раскроется. Впишите слово, которое его запускает (до пяти слов, например «овер», «оверка», «опы» — сработает любое), и что сказать в ответ. Страница всё время слушает микрофон: скажете слово — таймер этого дропа пойдёт сам. Речь распознаёт браузер (в Chrome — через Google). Страница должна быть открыта. Если прослушка выключится сама, нажмите на экран — она включится снова.</p>
+    <label>Всегда слушать <input type="checkbox" id="lsOn"></label>
+    <label>Говорить при нажатии <input type="checkbox" id="sayStart"></label>
+    <div id="words"></div>
+    <p id="lsState"></p>
+    <h2 class="hi">Сказать голосом за, сек <button type="button" class="info" id="infoVoice" aria-expanded="false" aria-label="Что это">i</button></h2>
+    <p id="infoVoiceTxt" class="infotxt" hidden>Поставьте, за сколько секунд вас предупредить на каждом дропе.</p>
+    <p style="margin-top:0">0 — молчать. Например, овердрайв 15: за 15 секунд скажет «овер 15».</p>
+    <div id="voices"></div>
+    <button id="testVoice" type="button" style="background:#2a3445">Проверить голос: «овер 15»</button>
+    <h2 class="hi" style="margin-top:16px">Через сколько появляется (сек) <button type="button" class="info" id="infoSec" aria-expanded="false" aria-label="Что это">i</button></h2>
+    <p id="infoSecTxt" class="infotxt" hidden><b>1 столбик</b> — появление летающего овердропа.<br><b>2 столбик</b> — появление появляющегося овердропа (который появляется сразу же на земле).<br>Весь дроп, и овердрайв тоже, падает раз в 84 секунды: появляется в небе и летит с неба до земли 12 секунд. Время можете регулировать сами — ставьте столько, сколько вам нужно.</p>
+    <div id="secs"></div>
+    <h2 class="hi" style="margin-top:18px">Свой голос (запись) <button type="button" class="info" id="infoClip" aria-expanded="false" aria-label="Что это">i</button></h2>
+    <p id="infoClipTxt" class="infotxt" hidden>Вам может коллега записать голос в диктофоне и скинуть файлом — загрузите его сюда, и этот человек будет озвучивать вам дроп. Это может быть кто угодно: любимая коллега или, по приколу, друг.</p>
+    <p style="margin-top:0">Запиши фразу, например «оверка», в Диктофоне на телефоне и загрузи сюда. Тогда вместо робота прозвучит эта запись. Запись сохраняется вместе с настройками.</p>
+    <div id="clips"></div>
+    <p id="saveWhere" style="margin-top:14px">Сохранение: в этом браузере ✓</p>
+    <input type="file" id="clipFile" hidden>
+    <label>Пикать за, сек (0 — не пикать) <input type="number" id="warnSec" min="0" max="120"></label>
+    <p>Микрофон: зажми кнопку, скажи «левая ДД», «правая скорость», «овер», «хил», отпусти. «Отмена» — сбросить последний.</p>
+    <button id="close" type="button">Готово</button>
+  </div>
+</div>
+
+<script>
+{
+const TYPES={
+  overdrive:{name:"Овердрайв",sec:84,color:"#b267ff",words:["овердрайв","оверка","овер","оверку"],pre:["овер"]},
+  dd:{name:"ДД",sec:84,color:"#ff5252",words:["дд","ддшка","дэдэ","дэдэшка","урон"],pre:["урон","дэдэ","диди","ддш","дидиш"]},
+  armor:{name:"ДА",sec:84,color:"#ffb12e",words:["броня","бронь","броню","да","дашка","дашку"],pre:["брон","дашк"]},
+  speed:{name:"Ускорение",sec:84,color:"#3fb6ff",words:["ускорение","скорость","спид","speed"],pre:["ускор","скорост","спид"]},
+  heal:{name:"Аптека",sec:84,color:"#3ddc6a",words:["аптека","аптечка","хил","хилка","heal"],pre:["аптек","аптеч","хил"]}
+};
+const POINTS=[
+  {id:"left_heal",row:1,side:"left",type:"heal",label:"Левая аптека",say:"левая аптека"},
+  {id:"right_heal",row:1,side:"right",type:"heal",label:"Правая аптека",say:"правая аптека"},
+  {id:"left_speed",row:2,side:"left",type:"speed",label:"Левое ускорение",say:"левое ускорение"},
+  {id:"right_speed",row:2,side:"right",type:"speed",label:"Правое ускорение",say:"правое ускорение"},
+  {id:"left_armor",row:3,side:"left",type:"armor",label:"Левая ДА",say:"левая дэ а"},
+  {id:"right_armor",row:3,side:"right",type:"armor",label:"Правая ДА",say:"правая дэ а"},
+  {id:"left_dd",row:4,side:"left",type:"dd",label:"Левая ДД",say:"левая дэ дэ"},
+  {id:"right_dd",row:4,side:"right",type:"dd",label:"Правая ДД",say:"правая дэ дэ"},
+  {id:"overdrive",side:"center",type:"overdrive",label:"Овердрайв",say:"овердрайв",wide:true}
+];
+const DONE={overdrive:"готов",speed:"готово"};
+const $=id=>document.getElementById(id);
+
+/* ---------- настройки ---------- */
+let S={sec:{},sayStart:false,warn:20,sound:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem("droptimer")||"{}"))}catch(e){}
+if(S.sec)for(const k in S.sec)if(S.sec[k]===25||S.sec[k]===30)delete S.sec[k];
+if(!S.v2){S.sayStart=false;S.v2=1}if(!S.v3){S.warn=20;S.v3=1}if(S.sound===undefined)S.sound=true;if(!S.voice)S.voice={overdrive:15};
+if(!S.sec2){S.sec2={overdrive:74}}if(S.set!==2)S.set=1;
+const secIn=(set,t)=>+((set===2?S.sec2:S.sec)[t]||(set===2&&t==="overdrive"?74:TYPES[t].sec));
+const secOf=t=>secIn(S.set,t);
+const save=()=>{try{localStorage.setItem("droptimer",JSON.stringify(S))}catch(e){}};
+
+/* ---------- карточки ---------- */
+const grid=$("grid");
+grid.innerHTML=POINTS.map(p=>
+  `<div class="c${p.wide?" wide":""}" id="c_${p.id}" tabindex="0" style="color:${TYPES[p.type].color};${p.wide?"":`grid-column:${p.side==="left"?1:2};grid-row:${p.row}`}"><b>${p.label}</b><i>—</i><small>${secOf(p.type)} с</small><span class="bar"></span><img src="img/${p.type}.png" alt=""><svg class="rg" viewBox="-50 -50 100 100" aria-hidden="true"><circle class="tr" r="46"/><circle class="pr" r="46" transform="rotate(-90)" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg></div>`
+).join("");
+
+const T={};
+POINTS.forEach(p=>{if(p)T[p.id]={p,end:null,warned:false,done:false}});
+let last=null,pipW=null;
+const EL={};POINTS.forEach(p=>EL[p.id]=$("c_"+p.id));
+
+/* ---------- звук и голос ---------- */
+let ac=null;
+function beep(freqs){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    let t=ac.currentTime;
+    freqs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.15);t+=.16});
+  }catch(e){}
+}
+let ruVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();ruVoice=v.find(x=>/^ru/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let ctts=null;
+const own={text:"",type:null,until:0};
+function hush(text,type,ms){own.text=text?" "+norm(text)+" ":"";own.type=type||null;own.until=performance.now()+ms}
+const sayQ=[];let saying=false;
+async function say(text,b){
+  if(!S.sound)return;
+  if(b)beep(b);
+  hush(text,null,2000+text.length*110);
+  if(!ruVoice)pickVoice();
+  if(ruVoice||!ctts){
+    try{const u=new SpeechSynthesisUtterance(text);if(ruVoice)u.voice=ruVoice;u.lang=ruVoice?ruVoice.lang:"ru-RU";u.rate=1.1;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);return}catch(e){}
+  }
+  if(ctts){sayQ.push(text);if(!saying){saying=true;while(sayQ.length){const s=sayQ.shift();try{await ctts.speak(s,{language:"ru",rate:1.15})}catch(e){}}saying=false}}
+}
+
+/* ---------- свои записи голоса ---------- */
+const DB={
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open("droptimer",1);r.onupgradeneeded=()=>r.result.createObjectStore("audio");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async get(k){const d=await DB.open();return new Promise(res=>{const q=d.transaction("audio").objectStore("audio").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
+  async set(k,v){const d=await DB.open();return new Promise(res=>{const tx=d.transaction("audio","readwrite"),st=tx.objectStore("audio");if(v)st.put(v,k);else st.delete(k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}
+};
+const clips={};
+let dctx=null;
+async function decodeTo(k,b){
+  try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    dctx=ac||dctx||(OC?new OC(1,1,44100):new(window.AudioContext||window.webkitAudioContext)());
+    const buf=await b.arrayBuffer();
+    clips[k]=await new Promise((res,rej)=>{const p=dctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+    return true}catch(e){delete clips[k];return false}
+}
+async function loadClip(k){let b=null;try{b=await DB.get(k)}catch(e){}if(!b){delete clips[k];return false}return decodeTo(k,b)}
+function loud(buf){
+  if(buf.kGain)return buf.kGain;
+  const d=buf.getChannelData(0),n=Math.max(1,Math.floor(buf.sampleRate*.05)),r=[];
+  for(let i=0;i<d.length;i+=n){let s=0,c=0;for(let j=i;j<i+n&&j<d.length;j++){s+=d[j]*d[j];c++}r.push(Math.sqrt(s/c))}
+  r.sort((a,b)=>a-b);const v=r[Math.floor(r.length*.9)]||0;
+  return buf.kGain=v>.002?Math.min(10,Math.max(1,.22/v)):1;
+}
+let lim=null;
+function limiter(){if(!lim||lim.context!==ac){lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;lim.connect(ac.destination)}return lim}
+function playClip(k,force,vol){
+  if((!S.sound&&!force)||!clips[k]||!ac)return false;
+  try{if(ac.state!=="running")ac.resume();const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=vol===undefined?loud(clips[k]):vol;s.buffer=clips[k];s.connect(g);g.connect(limiter());s.start();if(vol===undefined)hush("",k,clips[k].duration*1000+1500);return true}catch(e){return false}
+}
+/* iPhone: звук разрешён только из нажатия, поэтому при нажатии на ящик
+   тихо проигрываем ту же запись или фразу — как делает «Проверить голос» */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function primeVoice(type){
+  if(!IOS)return;
+  if(!+(S.voice[type]||0))return;
+  if(clips[type]){playClip(type,true,0.001);return}
+  try{const u=new SpeechSynthesisUtterance(type==="overdrive"?"овер":"дроп");u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.volume=0.01;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- таймеры ---------- */
+function start(id,quiet){
+  const t=T[id];t.end=Date.now()+secOf(t.p.type)*1000;t.warned=false;t.voiced=false;t.done=false;t.pl=secOf(t.p.type);last=id;
+  unlockAudio();
+  const ph=String((S.words&&S.words[id]&&S.words[id].say)||"").trim();
+  if(!(S.sound&&S.sayStart&&(ph||!quiet)))primeVoice(t.p.type);
+  if(S.sayStart){if(ph)say(ph,[1200]);else if(!quiet)say(`${t.p.say}, ${secOf(t.p.type)}`,[1200]);else beep([1200])}
+  else if(quiet)beep([1200]);
+}
+function cancel(id){
+  if(id==="*"){Object.values(T).forEach(t=>t.end=null);msg("Все таймеры сброшены","");return}
+  if(id==="last")id=last;
+  if(!T[id])return;
+  T[id].end=null;beep([300]);msg(`${T[id].p.label}: сброс`,"");
+}
+function tick(){step();requestAnimationFrame(tick)}
+/* когда Chrome закрыт игрой, кадры не рисуются — считаем ещё и по таймеру */
+try{
+  const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),250)"],{type:"text/javascript"})));
+  wk.onmessage=()=>{if(document.hidden)step()};
+}catch(e){setInterval(()=>{if(document.hidden)step()},250)}
+function step(){
+  const now=Date.now(),w=+S.warn||0;
+  for(const id in T){
+    const t=T[id],el=EL[id],num=el.children[1],sub=el.children[2],bar=el.children[3],pr=el.querySelector(".pr");
+    const B=t.p.wide?"c wide":"c";if(t.end===null){el.className=B;pr.style.strokeDashoffset=0;num.textContent="";sub.textContent=secOf(t.p.type)+" с";bar.style.width="0";continue}
+    const left=(t.end-now)/1000,total=secOf(t.p.type);
+    if(left>0){
+      el.className=B+" run"+(left<=5?" soon":"");
+      num.textContent=Math.ceil(left);sub.textContent=left<=5?"скоро!":"появится через";
+      bar.style.width=(100*left/total)+"%";pr.style.strokeDashoffset=289.03*(1-left/total);
+      const pl=t.pl===undefined?left:t.pl;t.pl=left;
+      if(w>0&&left<=w&&pl>w&&!t.warned){t.warned=true;beep([1000,1000])}
+      const va=+(S.voice[t.p.type]||0);
+      if(va>0&&left<=va&&pl>va&&!t.voiced){t.voiced=true;if(!playClip(t.p.type))say(`${t.p.type==="overdrive"?"овер":t.p.say} ${va}`)}
+    }else{
+      el.className=B+" ok";pr.style.strokeDashoffset=0;num.textContent="+"+Math.floor(-left);sub.textContent="на месте";bar.style.width="0";
+      if(!t.done){t.done=true;beep([800,1100,1500])}
+    }
+  }
+}
+
+/* ---------- касания: тап = старт, долгое = сброс ---------- */
+grid.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".c");if(!el)return;
+  const id=el.id.slice(2);let long=false;
+  const tm=setTimeout(()=>{long=true;cancel(id)},700);
+  const up=()=>{clearTimeout(tm);el.removeEventListener("pointerup",up);el.removeEventListener("pointerleave",lv);if(!long)start(id)};
+  const lv=()=>{clearTimeout(tm);el.removeEventListener("pointerup",up);el.removeEventListener("pointerleave",lv)};
+  el.addEventListener("pointerup",up);el.addEventListener("pointerleave",lv);
+});
+grid.addEventListener("keydown",e=>{const el=e.target.closest(".c");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();start(el.id.slice(2))}});
+grid.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* ---------- разбор фраз ---------- */
+const SIDES={left:["лев","слева"],right:["прав","справа"],center:["центр","серед"]};
+const CANCEL=["отмена","отменить","сброс","стоп"];
+function typeOf(w){
+  for(const k in TYPES){if(TYPES[k].words.includes(w))return k}
+  for(const k in TYPES){if(TYPES[k].pre.some(p=>w.startsWith(p)))return k}
+  return null;
+}
+function sideOf(w){for(const k in SIDES){if(SIDES[k].some(p=>w.startsWith(p)))return k}return null}
+function parse(text){
+  let toks=text.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").split(/\s+/).filter(Boolean);
+  const m=[];toks.forEach(t=>{const d=["д","дэ","ди","de","dd"].includes(t);if(d&&m.length&&m[m.length-1]==="дд")return;m.push(d?"дд":t)});
+  const cmds=[],errs=[];let side=null,canc=false;
+  for(const w of m){
+    if(CANCEL.includes(w)){canc=true;continue}
+    const s=sideOf(w);if(s){side=s;continue}
+    const ty=typeOf(w);if(!ty)continue;
+    let c=POINTS.filter(p=>p&&p.type===ty&&active(p.id));
+    if(!c.length){errs.push(`${TYPES[ty].name}: выключено в настройках`);side=null;continue}
+    if(side){const ex=c.filter(p=>p.side===side);if(ex.length)c=ex}
+    if(c.length===1)cmds.push([canc?"cancel":"start",c[0].id]);
+    else errs.push(`Какая ${TYPES[ty].name}? Скажи «левая» или «правая»`);
+    side=null;
+  }
+  if(canc&&!cmds.length)cmds.push(["cancel",m.includes("все")?"*":"last"]);
+  return {cmds,errs};
+}
+function msg(t,cls){const f=$("msg");f.textContent=t;f.className=cls||""}
+function handle(text){
+  text=(text||"").trim();
+  if(!text){msg("Тишина — не услышал","bad");return}
+  const {cmds,errs}=parse(text);
+  if(cmds.length){msg("«"+text+"»","good");cmds.forEach(([a,id])=>a==="start"?start(id):cancel(id))}
+  else{msg(errs[0]||("Не понял: «"+text+"»"),"bad");beep([300])}
+}
+
+/* ---------- микрофон: зажал — говоришь, отпустил — таймер ---------- */
+const mic=$("mic"),micTxt=$("micTxt");
+let dict=null,heard="",holding=false;
+mic.style.visibility="hidden";
+function browserDictation(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let part=()=>{},fin=()=>{},st=()=>{},run=false,starting=null,ended=[],why="";
+  const r=new SR();r.lang="ru-RU";r.continuous=true;r.interimResults=true;
+  r.onstart=()=>{run=true;why="";if(starting){starting.res();starting=null}st({state:"listening"})};
+  r.onresult=e=>{let live="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin({text:x[0].transcript});else live+=" "+x[0].transcript}if(live)part({text:live.trim()})};
+  r.onerror=e=>{why=e.error;if(starting){const bad=e.error==="not-allowed"||e.error==="service-not-allowed";starting.rej({code:bad?"not_granted":e.error});starting=null}};
+  r.onend=()=>{run=false;if(starting){starting.rej({code:why||"ended"});starting=null}ended.splice(0).forEach(f=>f());st({state:"idle",reason:why||"stopped"})};
+  return {
+    start(){if(run)return Promise.resolve();if(starting)return starting.p;const o={};o.p=new Promise((res,rej)=>{o.res=res;o.rej=rej});starting=o;try{r.start()}catch(e){starting=null;o.rej({code:"busy"})}return o.p},
+    stop(){if(!run&&!starting)return Promise.resolve();return new Promise(res=>{ended.push(res);setTimeout(res,1500);try{r.stop()}catch(e){res()}})},
+    onPartial(f){part=f},onFinal(f){fin=f},onState(f){st=f}
+  };
+}
+(()=>{
+  dict=browserDictation();
+  if(dict){
+    mic.style.visibility="";
+    dict.onPartial(({text})=>{if(holding)micTxt.textContent=text||"слушаю…";else if(lsRun)lsHear(text,false)});
+    dict.onFinal(({text})=>{if(holding||!lsRun)heard+=" "+text;else lsHear(text,true)});
+    dict.onState(({state,reason})=>{mic.classList.toggle("on",state==="listening");if(lsRun&&!holding)lsOnState(state,reason)});
+  }else{
+    msg("Тап по ящику — старт. Держи палец — сброс","");
+  }
+})();
+const mdown=e=>{
+  if(!dict)return;e.preventDefault();holding=true;heard="";micTxt.textContent="слушаю…";
+  try{mic.setPointerCapture&&e.pointerId!==undefined&&mic.setPointerCapture(e.pointerId)}catch(_){}
+  dict.start().catch(err=>{holding=false;micTxt.textContent="держи";msg(err&&err.code==="not_granted"?"Микрофон запрещён — тапай по карточкам":"Микрофон не включился","bad")});
+};
+const mup=async()=>{
+  if(!dict||!holding)return;micTxt.textContent="держи";
+  try{await dict.stop()}catch(e){}
+  if(!holding)return;holding=false;handle(heard);if(S.listen)setTimeout(lsStart,300);
+};
+mic.addEventListener("pointerdown",mdown);
+mic.addEventListener("pointerup",mup);
+mic.addEventListener("pointercancel",mup);
+mic.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat&&!holding)mdown(e)});
+mic.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")mup()});
+
+/* ---------- всегда слушать: у каждого дропа своё слово ---------- */
+function wordsMigrate(){
+  if(!S.words||typeof S.words!=="object"){S.words={};S.words.overdrive={w:(typeof S.lsWord==="string"&&S.lsWord.trim())?S.lsWord.trim():"сотка",say:typeof S.lsSay==="string"?S.lsSay:""}}
+}
+wordsMigrate();
+let lsRun=false,lsNeedTap=false,lsTimer=null;const lsFired=new Set(),lsLast={};
+const norm=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").replace(/\s+/g," ").trim();
+function lsSet(t,cls){const p=$("lsState");if(p){p.textContent=t;p.style.color=cls==="good"?"#7dff9b":cls==="bad"?"#ff7b7b":""}}
+function wordList(){return POINTS.filter(p=>active(p.id)).map(p=>S.words[p.id]&&S.words[p.id].w).filter(Boolean).map(w=>"«"+w+"»").join(", ")}
+function lsOk(){const l=wordList();lsSet(l?"Слушаю: "+l+" ✓":"Слушаю, но слов нет — впиши слово у дропа","good")}
+function lsHear(text,fin){
+  const t=" "+norm(text)+" ",now=performance.now();
+  for(const p of POINTS){
+    const o=S.words[p.id];if(!o||!o.w||!active(p.id))continue;
+    if(lsFired.has(p.id)||now-(lsLast[p.id]||-1e9)<5000)continue;
+    const hit=String(o.w).split(",").map(norm).filter(Boolean).find(w=>t.includes(" "+w));if(!hit)continue;
+    if(now<own.until&&(own.type===p.type||own.text.includes(" "+hit))){lsFired.add(p.id);continue}
+    lsFired.add(p.id);lsLast[p.id]=now;start(p.id,true);msg("Услышал «"+hit+"» — "+p.label+": пошло","good");
+  }
+  if(fin)lsFired.clear();
+}
+function lsOnState(state,reason){
+  if(state==="listening"){lsNeedTap=false;lsOk();return}
+  if(state==="idle"&&S.listen){
+    clearTimeout(lsTimer);
+    const bad=reason==="network"||reason==="audio-capture";
+    if(bad)lsSet(reason==="network"?"Нет связи с распознаванием речи — пробую ещё раз":"Микрофон не найден — проверь, подключён ли он","bad");
+    lsTimer=setTimeout(lsStart,bad?3000:300);
+  }
+}
+function lsStart(){
+  if(!S.listen){return}
+  lsFired.clear();
+  if(dict){
+    lsRun=true;
+    dict.start().catch(err=>{
+      if(err&&err.code==="not_granted"){S.listen=false;save();lsRun=false;$("lsOn").checked=false;lsSet("Микрофон запрещён — разреши его, чтобы слушать","bad");return}
+      lsNeedTap=true;lsSet("Прослушка уснула — нажми на экран, и она включится","bad");
+    });
+    return;
+  }
+  lsRun=false;lsSet("В этом браузере прослушка не работает — открой в Chrome","bad");
+}
+function lsStop(){
+  lsRun=false;clearTimeout(lsTimer);
+  try{if(dict)dict.stop()}catch(e){}
+  lsSet("Прослушка выключена","");
+}
+document.addEventListener("pointerup",()=>{if(S.listen&&(lsNeedTap||!lsRun))lsStart()},true);
+function drawWords(){
+  const box=$("words"),open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));
+  const order=[POINTS[POINTS.length-1],...POINTS.slice(0,-1)];
+  box.innerHTML=order.map(p=>`<details data-id="${p.id}"${open.has(p.id)?" open":""}><summary><span style="color:${TYPES[p.type].color}">${p.label}</span><em></em></summary><div class="wb"><p style="margin:8px 0 2px">Слова, на которые запускается (сработает любое):</p><div class="w5">${[0,1,2,3,4].map(i=>`<input class="tx" type="text" data-k="w" data-i="${i}" maxlength="30" autocomplete="off" placeholder="слово ${i+1}" aria-label="${p.label}, слово ${i+1}">`).join("")}</div><label>Какое слово сказать <input class="tx" type="text" data-k="say" maxlength="40" autocomplete="off" placeholder="${p.say}, 84"></label></div></details>`).join("");
+  order.forEach(p=>{const d=box.querySelector(`details[data-id="${p.id}"]`),o=S.words[p.id]||{};const ws=String(o.w||"").split(",").map(s=>s.trim()).filter(Boolean);d.querySelectorAll('[data-k="w"]').forEach((x,i)=>x.value=ws[i]||"");d.querySelector('[data-k="say"]').value=o.say||"";drawSum(p.id)});
+}
+function drawSum(id){
+  const d=$("words").querySelector(`details[data-id="${id}"]`);if(!d)return;
+  const o=S.words[id]||{},em=d.querySelector("summary em");em.textContent=o.w?o.w:"нет слова";em.className=o.w?"has":"";
+}
+$("words").addEventListener("input",e=>{
+  const inp=e.target.closest("input[data-k]");if(!inp)return;
+  const id=inp.closest("details").dataset.id,k=inp.dataset.k;
+  const o=S.words[id]||(S.words[id]={w:"",say:""});
+  if(k==="w")o.w=[...inp.closest("details").querySelectorAll('[data-k="w"]')].map(x=>x.value.replace(/,/g," ").trim()).filter(Boolean).join(", ");else o.say=inp.value;
+  save();drawSum(id);if(lsRun)lsOk();
+});
+drawWords();
+$("lsOn").checked=!!S.listen;
+$("lsOn").onchange=()=>{S.listen=$("lsOn").checked;save();if(S.listen)lsStart();else lsStop()};
+$("infoLs").onclick=()=>{const t=$("infoLsTxt"),o=t.hidden;t.hidden=!o;$("infoLs").setAttribute("aria-expanded",o)};
+lsSet(S.listen?"Нажми на экран, чтобы включить прослушку":"Прослушка выключена","");
+
+const PIP="documentPictureInPicture" in window;
+function shown(list){const a=Array.isArray(list)?POINTS.filter(p=>list.includes(p.id)):[];return a.length?a:POINTS.filter(p=>p.wide)}
+if(!Array.isArray(S.showPage))S.showPage=S.onlyOver?["overdrive"]:POINTS.map(p=>p.id);
+if(!Array.isArray(S.showPip))S.showPip=S.pipAll?POINTS.map(p=>p.id):["overdrive"];
+function active(id){return S.showPage.includes(id)||(PIP&&S.showPip.includes(id))}
+/* пары стоят рядом, одиночки собираются по двое, последний одиночка — на всю ширину */
+function rowsOf(vis){
+  const rows=[];let solo=null;
+  for(const p of vis){
+    if(p.wide){rows.push([p]);continue}
+    const pair=vis.filter(q=>q.type===p.type);
+    if(pair.length===2){if(pair[0]===p)rows.push(pair);continue}
+    if(solo){solo.push(p);solo=null}else{solo=[p];rows.push(solo)}
+  }
+  return rows;
+}
+function applyShow(){
+  const vis=shown(pipW?S.showPip:S.showPage),rows=rowsOf(vis);
+  POINTS.forEach(p=>{EL[p.id].style.display=vis.includes(p)?"":"none";if(!active(p.id))T[p.id].end=null});
+  rows.forEach((r,y)=>r.forEach((p,x)=>{EL[p.id].style.gridRow=String(y+1);EL[p.id].style.gridColumn=r.length===1?"1 / span 2":String(x+1)}));
+  grid.style.gridTemplateRows=`repeat(${rows.length},minmax(0,1fr))`;
+  grid.classList.toggle("fit",!!pipW||vis.length<POINTS.length);
+}
+const HINT=PIP?"«Страница» — что видно здесь, «Окно» — что видно в маленьком окошке. Где нет ни одной галочки, тот дроп выключен: на слово не отвечает и не пикает.":"Дроп без галочки выключен: на слово не отвечает и не пикает.";
+function drawShow(){
+  $("show").className=PIP?"":"one";$("showHint").textContent=HINT;
+  $("show").innerHTML='<div class="sr hd"><span>Дроп</span><span>Страница</span><span class="w">Окно</span></div>'+[POINTS[8],...POINTS.slice(0,8)].map(p=>`<div class="sr"><span style="color:${TYPES[p.type].color}">${p.label}</span>`+[["showPage",""],["showPip","w"]].map(([k,c])=>`<label class="${c}"><input type="checkbox" data-l="${k}" data-id="${p.id}" ${S[k].includes(p.id)?"checked":""} aria-label="${p.label}: ${k==="showPage"?"страница":"окно"}"></label>`).join("")+"</div>").join("");
+}
+$("show").addEventListener("change",e=>{
+  const c=e.target,k=c.dataset.l;if(!k)return;
+  const n=c.checked?[...S[k],c.dataset.id]:S[k].filter(i=>i!==c.dataset.id);
+  if(!n.length){c.checked=true;$("showHint").textContent="Хотя бы одна галочка в столбике должна остаться.";return}
+  S[k]=n;$("showHint").textContent=HINT;applyShow();save();if(lsRun)lsOk();
+});
+drawShow();
+/* ---------- экран не гаснет ---------- */
+let lock=null;
+async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
+document.addEventListener("pointerdown",keepAwake);
+let unlocked=false;
+function unlockAudio(){
+  try{if(ac&&ac.state==="closed")ac=null;ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();
+    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  if(!IOS)unlocked=true;
+  if(!unlocked){try{const u=new SpeechSynthesisUtterance(".");u.volume=0;u.rate=2;speechSynthesis.speak(u);unlocked=true}catch(e){}}
+}
+for(const ev of ["pointerup","touchend","click","keydown"])document.addEventListener(ev,unlockAudio,true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake()});
+
+/* ---------- окно настроек ---------- */
+function drawSecs(){
+  $("secs").innerHTML=`<div class="row hd"><span>Галочка — какой работает</span><label>Летаю­щий<input type="checkbox" id="set1" ${S.set===1?"checked":""} aria-label="Столбик 1: появление летающего овердропа"></label><label>Появля­ющийся<input type="checkbox" id="set2" ${S.set===2?"checked":""} aria-label="Столбик 2: появление появляющегося овердропа"></label></div>`+
+  Object.keys(TYPES).map(k=>`<div class="row"><span>${TYPES[k].name}</span><input type="number" id="s_${k}" class="${S.set===1?"":"off"}" min="1" max="600" value="${secIn(1,k)}" aria-label="${TYPES[k].name}, столбик 1"><input type="number" id="s2_${k}" class="${S.set===2?"":"off"}" min="1" max="600" value="${secIn(2,k)}" aria-label="${TYPES[k].name}, столбик 2"></div>`).join("");
+  const pick=n=>{readSecs();S.set=n;drawSecs()};
+  $("set1").onchange=()=>pick(1);$("set2").onchange=()=>pick(2);
+}
+function readSecs(){Object.keys(TYPES).forEach(k=>{const a=+$("s_"+k).value,b=+$("s2_"+k).value;if(a>0)S.sec[k]=a;if(b>0)S.sec2[k]=b})}
+drawSecs();
+$("voices").innerHTML=Object.keys(TYPES).map(k=>`<label>${TYPES[k].name}<input type="number" id="v_${k}" min="0" max="600" value="${+(S.voice[k]||0)}"></label>`).join("");
+$("sayStart").checked=!!S.sayStart;$("warnSec").value=S.warn;
+applyShow();
+
+function drawClips(){
+  $("clips").innerHTML=Object.keys(TYPES).map(k=>`<div class="clip"><span>${TYPES[k].name}</span><button class="sm" type="button" data-up="${k}">Загрузить</button><button class="sm" type="button" data-play="${k}">Слушать</button><button class="sm" type="button" data-del="${k}">Убрать</button><em class="${clips[k]?"has":""}">${clips[k]?"своя запись есть":"нет записи — говорит робот"}</em></div>`).join("");
+}
+let upKey=null;
+$("clips").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(_){}
+  if(b.dataset.up){upKey=b.dataset.up;$("clipFile").value="";$("clipFile").click()}
+  else if(b.dataset.play){if(!playClip(b.dataset.play,true))msg("Для этого ящика записи нет","bad")}
+  else if(b.dataset.del){const k=b.dataset.del;try{await DB.set(k,null)}catch(_){}delete clips[k];drawClips()}
+});
+$("clipFile").addEventListener("change",async()=>{
+  const f=$("clipFile").files[0];if(!f||!upKey)return;
+  if(f.size>5e6){msg("Файл больше 5 МБ — запиши покороче","bad");return}
+  let saved=false;try{saved=await DB.set(upKey,f)}catch(e){}
+  if(await decodeTo(upKey,f)){drawClips();playClip(upKey,true);
+    msg(saved?"Запись сохранена в этом браузере":"Запись работает до перезагрузки страницы",saved?"good":"bad")}
+  else{try{await DB.set(upKey,null)}catch(e){}msg("Не получилось прочитать этот файл","bad");drawClips()}
+});
+(async()=>{try{for(const k of Object.keys(TYPES))await loadClip(k)}catch(e){}drawClips()})();
+drawClips();
+$("testVoice").onclick=()=>{if(playClip("overdrive",true))return;const was=S.sound;S.sound=true;say("овер "+(+$("v_overdrive").value||15));S.sound=was};
+$("gear").onclick=()=>$("set").classList.add("open");
+$("close").onclick=()=>{
+  readSecs();Object.keys(TYPES).forEach(k=>{const g=+$("v_"+k).value;S.voice[k]=g>0?g:0});
+  S.sayStart=$("sayStart").checked;S.warn=Math.max(0,+$("warnSec").value||0);
+  save();$("set").classList.remove("open");
+};
+$("infoVoice").onclick=()=>{const t=$("infoVoiceTxt"),o=t.hidden;t.hidden=!o;$("infoVoice").setAttribute("aria-expanded",o)};
+$("infoClip").onclick=()=>{const t=$("infoClipTxt"),o=t.hidden;t.hidden=!o;$("infoClip").setAttribute("aria-expanded",o)};
+$("infoSec").onclick=()=>{const t=$("infoSecTxt"),o=t.hidden;t.hidden=!o;$("infoSec").setAttribute("aria-expanded",o)};
+$("close2").onclick=()=>$("close").onclick();
+$("all").onclick=()=>cancel("*");
+const snd=$("snd");
+const drawSnd=()=>{snd.textContent=S.sound?"Звук вкл":"Звук выкл";snd.setAttribute("aria-pressed",S.sound);snd.classList.toggle("off",!S.sound)};
+snd.onclick=()=>{S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catch(e){}try{ctts&&ctts.stop()}catch(e){}}save();drawSnd()};
+drawSnd();
+
+/* ---------- маленькое окно поверх всех окон ---------- */
+function winSize(){const v=shown(S.showPip);return v.length===1?{width:240,height:270}:{width:300,height:Math.min(720,40+rowsOf(v).length*130)}}
+async function pipOpen(){
+  if(pipW){pipW.close();return}
+  let w;
+  try{w=await documentPictureInPicture.requestWindow(winSize())}
+  catch(e){msg("Окошко не открылось: "+((e&&e.name)||"ошибка"),"bad");return}
+  pipW=w;const d=w.document;d.title="KARA";d.documentElement.lang="ru";d.body.className="pip";
+  document.querySelectorAll("style,link[rel=stylesheet]").forEach(s=>{const c=s.cloneNode(true);if(c.href)c.href=s.href;d.head.append(c)});
+  grid.querySelectorAll("img").forEach(i=>i.src=i.src);
+  d.body.append(grid);applyShow();
+  const away=document.createElement("div");away.className="away";away.textContent="Таймер сейчас в маленьком окне. Эту вкладку не закрывай — без неё окно пропадёт.";$("stage").append(away);
+  for(const ev of ["pointerup","click","keydown"])d.addEventListener(ev,unlockAudio,true);
+  d.addEventListener("pointerup",()=>{if(S.listen&&(lsNeedTap||!lsRun))lsStart()},true);
+  const loop=()=>{if(pipW!==w)return;step();w.requestAnimationFrame(loop)};w.requestAnimationFrame(loop);
+  $("pipBtn").textContent="Вернуть";
+  w.addEventListener("pagehide",()=>{pipW=null;away.remove();$("stage").append(grid);applyShow();$("pipBtn").textContent="Окно"});
+}
+if("documentPictureInPicture" in window){$("pipBtn").hidden=false;$("pipBtn").onclick=pipOpen}
+
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
