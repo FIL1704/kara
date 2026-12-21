@@ -100,11 +100,10 @@ body.pip #grid .c{border-width:3px;border-radius:12px}
 #grid.fit .c{container-type:size}
 #grid.fit .c b{font-size:clamp(9px,min(10.5cqw,15cqh),40px)}
 #grid.fit .c i{font-size:clamp(20px,min(36cqw,36cqh),220px)}
-#show .sr{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-bottom:1px solid #222b37}
-#show.one .sr{grid-template-columns:1fr 84px}
-#show.one .w{display:none}
-#show .sr>*{margin:0;padding:0}
 #show .sr span{font-size:16px;font-weight:600}
+#show .sr{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-bottom:1px solid #222b37}
+@media (max-width:520px){#show .sr{grid-template-columns:minmax(0,1fr) 72px 60px}#show .sr:not(.hd) span{font-size:15px;white-space:nowrap}}
+#show .sr>*{margin:0;padding:0}
 #show .sr.hd span{color:var(--dim);font-size:14px;text-align:center;padding:6px 0}
 #show .sr.hd span:first-child{text-align:left}
 #show .sr label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer}
@@ -499,9 +498,9 @@ function applyShow(){
   grid.style.gridTemplateRows=`repeat(${rows.length},minmax(0,1fr))`;
   grid.classList.toggle("fit",!!pipW||vis.length<POINTS.length);
 }
-const HINT=PIP?"«Страница» — что видно здесь, «Окно» — что видно в маленьком окошке. Где нет ни одной галочки, тот дроп выключен: на слово не отвечает и не пикает.":"Дроп без галочки выключен: на слово не отвечает и не пикает.";
+const HINT=PIP?"«Страница» — что видно здесь, «Окно» — что видно в маленьком окошке. Где нет ни одной галочки, тот дроп выключен: на слово не отвечает и не пикает.":"«Страница» — что видно здесь. Без этой галочки дроп выключен: на слово не отвечает и не пикает. «Окно» — для маленького окошка, оно есть только на компьютере в Chrome или Edge.";
 function drawShow(){
-  $("show").className=PIP?"":"one";$("showHint").textContent=HINT;
+  $("showHint").textContent=HINT;
   $("show").innerHTML='<div class="sr hd"><span>Дроп</span><span>Страница</span><span class="w">Окно</span></div>'+[POINTS[8],...POINTS.slice(0,8)].map(p=>`<div class="sr"><span style="color:${TYPES[p.type].color}">${p.label}</span>`+[["showPage",""],["showPip","w"]].map(([k,c])=>`<label class="${c}"><input type="checkbox" data-l="${k}" data-id="${p.id}" ${S[k].includes(p.id)?"checked":""} aria-label="${p.label}: ${k==="showPage"?"страница":"окно"}"></label>`).join("")+"</div>").join("");
 }
 $("show").addEventListener("change",e=>{
