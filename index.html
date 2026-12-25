@@ -17,9 +17,9 @@ header{display:flex;align-items:center;gap:8px}
 header h1{font-size:15px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button.off{background:#3a1216;color:#ff9a9a}
 header button{background:var(--card);color:var(--ink);border:0;border-radius:10px;font:500 14px Rubik,sans-serif;min-height:44px;padding:0 10px;white-space:nowrap}
-#stage{display:grid}
+#stage{display:grid;min-height:0;grid-template-rows:minmax(0,1fr)}
 #stage .away{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--card);border-radius:16px;color:var(--dim);font-size:18px}
-#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px}
+#grid{min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px}
 #grid .c.wide{grid-row:5;grid-column:1 / span 2}
 #words details{background:#0b0e13;border:2px solid #2b3340;border-radius:10px;margin:6px 0}
 #words details[open]{border-color:#3d4a5c}
@@ -97,17 +97,26 @@ button:focus-visible,.c:focus-visible,#mic:focus-visible{outline:3px solid #6aa0
 body.pip{height:100vh}
 body.pip #grid{height:100vh;gap:4px;padding:4px}
 body.pip #grid .c{border-width:3px;border-radius:12px}
+#grid{column-gap:0!important}
+#grid .c{margin:0 4px;min-height:0}
+body.pip #grid .c{margin:0 2px}
+.c .num{display:none}
 #grid.fit .c{container-type:size}
-#grid.fit .c b{font-size:clamp(9px,min(10.5cqw,15cqh),40px)}
-#grid.fit .c i{font-size:clamp(20px,min(36cqw,36cqh),220px)}
-#show .sr span{font-size:16px;font-weight:600}
-#show .sr{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;border-bottom:1px solid #222b37}
-@media (max-width:520px){#show .sr{grid-template-columns:minmax(0,1fr) 72px 60px}#show .sr:not(.hd) span{font-size:15px;white-space:nowrap}}
-#show .sr>*{margin:0;padding:0}
-#show .sr.hd span{color:var(--dim);font-size:14px;text-align:center;padding:6px 0}
-#show .sr.hd span:first-child{text-align:left}
-#show .sr label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer}
-#showHint{color:var(--dim);font-size:14px;margin:8px 0 14px}
+#grid.fit .c b{font-size:clamp(8px,min(8.8cqw,15cqh),40px)}
+#grid.fit .c i{font-size:clamp(9px,min(38cqw,36cqh),220px)}
+@container (max-width:115px){.c .rg{top:62%;height:62%}.c img{top:62%;height:47%}}
+/* совсем узкая карточка: остаётся только номер, вид ясен по картинке, сторона — по месту */
+@container (max-width:78px) or (max-height:52px){.c .full{display:none}.c .num{display:inline;font-size:max(9px,min(20cqw,20cqh))}}
+#show .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+#set #show .tabs button{margin:0;min-height:44px;background:#0b0e13;color:var(--dim);border:2px solid #2b3340}
+#set #show .tabs button[aria-pressed=true]{background:#2d6cff;border-color:#2d6cff;color:#fff}
+#show .gr{padding:8px 0 4px}
+#show .gr.top{border-top:1px solid #2b3340}
+#show .gr>span{font-size:16px;font-weight:700}
+#show .ch{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#set #show .ch label{flex-direction:column;justify-content:center;gap:2px;padding:4px 0 6px;font-size:13px;color:var(--dim);cursor:pointer}
+#set #show .ch input{margin:0}
+#set #showHint{margin:8px 0 14px}
 @media (max-width:520px){header{gap:6px}header h1{display:none}header button{flex:1 1 auto;min-width:max-content;padding:0 8px;font-size:13px}#mic{flex:1 1 60px;padding:0 6px}}
 </style>
 </head>
@@ -132,7 +141,7 @@ body.pip #grid .c{border-width:3px;border-radius:12px}
     <div id="show"></div>
     <p id="showHint"></p>
     <h2 class="hi">Слова для дропов <button type="button" class="info" id="infoLs" aria-expanded="false" aria-label="Что это">i</button></h2>
-    <p id="infoLsTxt" class="infotxt" hidden>Нажмите на дроп — он раскроется. Впишите слово, которое его запускает (до пяти слов, например «овер», «оверка», «опы» — сработает любое), и что сказать в ответ. Страница всё время слушает микрофон: скажете слово — таймер этого дропа пойдёт сам. Речь распознаёт браузер (в Chrome — через Google). Страница должна быть открыта. Если прослушка выключится сама, нажмите на экран — она включится снова.</p>
+    <p id="infoLsTxt" class="infotxt" hidden>Здесь только те дропы, что отмечены галочками. Нажмите на дроп — он раскроется. Впишите слово, которое его запускает (до десяти слов, например «овер», «оверка», «опы» — сработает любое), и что сказать в ответ. Страница всё время слушает микрофон: скажете слово — таймер этого дропа пойдёт сам. Речь распознаёт браузер (в Chrome — через Google). Страница должна быть открыта. Если прослушка выключится сама, нажмите на экран — она включится снова.</p>
     <label>Всегда слушать <input type="checkbox" id="lsOn"></label>
     <label>Говорить при нажатии <input type="checkbox" id="sayStart"></label>
     <div id="words"></div>
@@ -152,7 +161,7 @@ body.pip #grid .c{border-width:3px;border-radius:12px}
     <p id="saveWhere" style="margin-top:14px">Сохранение: в этом браузере ✓</p>
     <input type="file" id="clipFile" hidden>
     <label>Пикать за, сек (0 — не пикать) <input type="number" id="warnSec" min="0" max="120"></label>
-    <p>Микрофон: зажми кнопку, скажи «левая ДД», «правая скорость», «овер», «хил», отпусти. «Отмена» — сбросить последний.</p>
+    <p>Микрофон: зажми кнопку, скажи «левая ДД», «правая скорость», «овер», отпусти. Если одинаковых несколько, добавь номер: «левая ДД два». «Отмена» — сбросить последний.</p>
     <button id="close" type="button">Готово</button>
   </div>
 </div>
@@ -177,6 +186,16 @@ const POINTS=[
   {id:"right_dd",row:4,side:"right",type:"dd",label:"Правая ДД",say:"правая дэ дэ"},
   {id:"overdrive",side:"center",type:"overdrive",label:"Овердрайв",say:"овердрайв",wide:true}
 ];
+for(const p of POINTS)p.n=1;
+{const base=POINTS.splice(0),over=base.pop();
+ for(let i=0;i<base.length;i+=2)for(let n=1;n<=7;n++)for(const p of [base[i],base[i+1]])POINTS.push(n===1?p:{...p,id:p.id+"_"+n,n});
+ POINTS.push(over,{...over,id:"overdrive_2",n:2})}
+const ORD={f:["первая","вторая","третья","четвёртая","пятая","шестая","седьмая"],n:["первое","второе","третье","четвёртое","пятое","шестое","седьмое"],m:["первый","второй"]};
+/* номер в названии появляется, только когда таких дропов выбрано несколько */
+for(const p of POINTS){
+  const label=p.label,say=p.say,ord=ORD[p.wide?"m":p.type==="speed"?"n":"f"][p.n-1];p.base=label;
+  Object.defineProperties(p,{label:{get:()=>many(p)?label+" "+p.n:label},say:{get:()=>many(p)?ord+" "+say:say},short:{get:()=>{const s=p.wide?"овер":say;return many(p)?ord+" "+s:s}}});
+}
 const DONE={overdrive:"готов",speed:"готово"};
 const $=id=>document.getElementById(id);
 
@@ -189,6 +208,12 @@ if(!S.sec2){S.sec2={overdrive:74}}if(S.set!==2)S.set=1;
 const secIn=(set,t)=>+((set===2?S.sec2:S.sec)[t]||(set===2&&t==="overdrive"?74:TYPES[t].sec));
 const secOf=t=>secIn(S.set,t);
 const save=()=>{try{localStorage.setItem("droptimer",JSON.stringify(S))}catch(e){}};
+
+const PIP="documentPictureInPicture" in window,FIRST=POINTS.filter(p=>p.n===1).map(p=>p.id);
+if(!Array.isArray(S.showPage))S.showPage=S.onlyOver?["overdrive"]:[...FIRST];
+if(!Array.isArray(S.showPip))S.showPip=S.pipAll?[...FIRST]:["overdrive"];
+function active(id){return S.showPage.includes(id)||(PIP&&S.showPip.includes(id))}
+function many(p){return p.n>1||POINTS.some(q=>q!==p&&q.type===p.type&&q.side===p.side&&active(q.id))}
 
 /* ---------- карточки ---------- */
 const grid=$("grid");
@@ -216,7 +241,7 @@ function pickVoice(){try{const v=speechSynthesis.getVoices();ruVoice=v.find(x=>/
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let ctts=null;
 const own={text:"",type:null,until:0};
-function hush(text,type,ms){own.text=text?" "+norm(text)+" ":"";own.type=type||null;own.until=performance.now()+ms}
+function hush(text,type,ms){own.text=text?" "+nn(text)+" ":"";own.type=type||null;own.until=performance.now()+ms}
 const sayQ=[];let saying=false;
 async function say(text,b){
   if(!S.sound)return;
@@ -293,6 +318,7 @@ function step(){
   const now=Date.now(),w=+S.warn||0;
   for(const id in T){
     const t=T[id],el=EL[id],num=el.children[1],sub=el.children[2],bar=el.children[3],pr=el.querySelector(".pr");
+    if(t.end===null&&el.style.display==="none")continue;
     const B=t.p.wide?"c wide":"c";if(t.end===null){el.className=B;pr.style.strokeDashoffset=0;num.textContent="";sub.textContent=secOf(t.p.type)+" с";bar.style.width="0";continue}
     const left=(t.end-now)/1000,total=secOf(t.p.type);
     if(left>0){
@@ -302,7 +328,7 @@ function step(){
       const pl=t.pl===undefined?left:t.pl;t.pl=left;
       if(w>0&&left<=w&&pl>w&&!t.warned){t.warned=true;beep([1000,1000])}
       const va=+(S.voice[t.p.type]||0);
-      if(va>0&&left<=va&&pl>va&&!t.voiced){t.voiced=true;if(!playClip(t.p.type))say(`${t.p.type==="overdrive"?"овер":t.p.say} ${va}`)}
+      if(va>0&&left<=va&&pl>va&&!t.voiced){t.voiced=true;if(!playClip(t.p.type))say(`${t.p.short} ${va}`)}
     }else{
       el.className=B+" ok";pr.style.strokeDashoffset=0;num.textContent="+"+Math.floor(-left);sub.textContent="на месте";bar.style.width="0";
       if(!t.done){t.done=true;beep([800,1100,1500])}
@@ -334,17 +360,21 @@ function sideOf(w){for(const k in SIDES){if(SIDES[k].some(p=>w.startsWith(p)))re
 function parse(text){
   let toks=text.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").split(/\s+/).filter(Boolean);
   const m=[];toks.forEach(t=>{const d=["д","дэ","ди","de","dd"].includes(t);if(d&&m.length&&m[m.length-1]==="дд")return;m.push(d?"дд":t)});
-  const cmds=[],errs=[];let side=null,canc=false;
+  const cmds=[],errs=[],items=[];let side=null,num=null,canc=false;
   for(const w of m){
     if(CANCEL.includes(w)){canc=true;continue}
+    if(NUM[w]){const l=items[items.length-1];if(l&&!l.num&&!side)l.num=NUM[w];else num=NUM[w];continue}
     const s=sideOf(w);if(s){side=s;continue}
     const ty=typeOf(w);if(!ty)continue;
-    let c=POINTS.filter(p=>p&&p.type===ty&&active(p.id));
-    if(!c.length){errs.push(`${TYPES[ty].name}: выключено в настройках`);side=null;continue}
-    if(side){const ex=c.filter(p=>p.side===side);if(ex.length)c=ex}
-    if(c.length===1)cmds.push([canc?"cancel":"start",c[0].id]);
-    else errs.push(`Какая ${TYPES[ty].name}? Скажи «левая» или «правая»`);
-    side=null;
+    items.push({ty,side,num,canc});side=num=null;
+  }
+  for(const it of items){
+    const name=TYPES[it.ty].name;let c=POINTS.filter(p=>p.type===it.ty&&active(p.id));
+    if(!c.length){errs.push(`${name}: выключено в настройках`);continue}
+    if(it.side){const ex=c.filter(p=>p.side===it.side);if(ex.length)c=ex}
+    if(it.num&&c.length>1){c=c.filter(p=>p.n===it.num);if(!c.length){errs.push(`${name} ${it.num}: выключено в настройках`);continue}}
+    if(c.length===1)cmds.push([it.canc?"cancel":"start",c[0].id]);
+    else errs.push(c.some(p=>p.side!==c[0].side)?`${name}: скажи «левая» или «правая»`:`${name}: их несколько, скажи номер`);
   }
   if(canc&&!cmds.length)cmds.push(["cancel",m.includes("все")?"*":"last"]);
   return {cmds,errs};
@@ -413,12 +443,21 @@ const norm=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-�
 function lsSet(t,cls){const p=$("lsState");if(p){p.textContent=t;p.style.color=cls==="good"?"#7dff9b":cls==="bad"?"#ff7b7b":""}}
 function wordList(){return POINTS.filter(p=>active(p.id)).map(p=>S.words[p.id]&&S.words[p.id].w).filter(Boolean).map(w=>"«"+w+"»").join(", ")}
 function lsOk(){const l=wordList();lsSet(l?"Слушаю: "+l+" ✓":"Слушаю, но слов нет — впиши слово у дропа","good")}
+const NUM={};[["один","одна","одно","первый","первая","первое","первую"],["два","две","второй","вторая","второе","вторую"],["три","третий","третья","третье","третью"],["четыре","четвертый","четвертая","четвертое","четвертую"],["пять","пятый","пятая","пятое","пятую"],["шесть","шестой","шестая","шестое","шестую"],["семь","седьмой","седьмая","седьмое","седьмую"]].forEach((a,i)=>{NUM[i+1]=i+1;a.forEach(w=>NUM[w]=i+1)});
+const nn=s=>norm(s).split(" ").map(w=>NUM[w]||w).join(" ");
 function lsHear(text,fin){
-  const t=" "+norm(text)+" ",now=performance.now();
+  const t=" "+nn(text)+" ",now=performance.now(),all=[],got=[];
   for(const p of POINTS){
     const o=S.words[p.id];if(!o||!o.w||!active(p.id))continue;
+    const ws=String(o.w).split(",").map(nn).filter(Boolean);ws.forEach(w=>all.push({p,w}));
+    const hit=ws.filter(w=>t.includes(" "+w+(/\d$/.test(w)?" ":""))).sort((a,b)=>b.length-a.length)[0];
+    if(hit)got.push({p,hit});
+  }
+  for(const {p,hit} of got){
     if(lsFired.has(p.id)||now-(lsLast[p.id]||-1e9)<5000)continue;
-    const hit=String(o.w).split(",").map(norm).filter(Boolean).find(w=>t.includes(" "+w));if(!hit)continue;
+    const longer=w=>w.length>hit.length&&w.startsWith(hit);
+    if(got.some(g=>g.p!==p&&longer(g.hit)))continue;
+    if(!fin&&all.some(a=>a.p!==p&&longer(a.w)))continue;
     if(now<own.until&&(own.type===p.type||own.text.includes(" "+hit))){lsFired.add(p.id);continue}
     lsFired.add(p.id);lsLast[p.id]=now;start(p.id,true);msg("Услышал «"+hit+"» — "+p.label+": пошло","good");
   }
@@ -454,8 +493,8 @@ function lsStop(){
 document.addEventListener("pointerup",()=>{if(S.listen&&(lsNeedTap||!lsRun))lsStart()},true);
 function drawWords(){
   const box=$("words"),open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));
-  const order=[POINTS[POINTS.length-1],...POINTS.slice(0,-1)];
-  box.innerHTML=order.map(p=>`<details data-id="${p.id}"${open.has(p.id)?" open":""}><summary><span style="color:${TYPES[p.type].color}">${p.label}</span><em></em></summary><div class="wb"><p style="margin:8px 0 2px">Слова, на которые запускается (сработает любое):</p><div class="w5">${[0,1,2,3,4].map(i=>`<input class="tx" type="text" data-k="w" data-i="${i}" maxlength="30" autocomplete="off" placeholder="слово ${i+1}" aria-label="${p.label}, слово ${i+1}">`).join("")}</div><label>Какое слово сказать <input class="tx" type="text" data-k="say" maxlength="40" autocomplete="off" placeholder="${p.say}, 84"></label></div></details>`).join("");
+  const on=POINTS.filter(p=>active(p.id)),order=[...on.filter(p=>p.wide),...on.filter(p=>!p.wide)];
+  box.innerHTML=order.map(p=>`<details data-id="${p.id}"${open.has(p.id)?" open":""}><summary><span style="color:${TYPES[p.type].color}">${p.label}</span><em></em></summary><div class="wb"><p style="margin:8px 0 2px">Слова, на которые запускается (сработает любое):</p><div class="w5">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<input class="tx" type="text" data-k="w" data-i="${i}" maxlength="30" autocomplete="off" placeholder="слово ${i+1}" aria-label="${p.label}, слово ${i+1}">`).join("")}</div><label>Какое слово сказать <input class="tx" type="text" data-k="say" maxlength="40" autocomplete="off" placeholder="${p.say}, 84"></label></div></details>`).join("");
   order.forEach(p=>{const d=box.querySelector(`details[data-id="${p.id}"]`),o=S.words[p.id]||{};const ws=String(o.w||"").split(",").map(s=>s.trim()).filter(Boolean);d.querySelectorAll('[data-k="w"]').forEach((x,i)=>x.value=ws[i]||"");d.querySelector('[data-k="say"]').value=o.say||"";drawSum(p.id)});
 }
 function drawSum(id){
@@ -469,47 +508,58 @@ $("words").addEventListener("input",e=>{
   if(k==="w")o.w=[...inp.closest("details").querySelectorAll('[data-k="w"]')].map(x=>x.value.replace(/,/g," ").trim()).filter(Boolean).join(", ");else o.say=inp.value;
   save();drawSum(id);if(lsRun)lsOk();
 });
-drawWords();
 $("lsOn").checked=!!S.listen;
 $("lsOn").onchange=()=>{S.listen=$("lsOn").checked;save();if(S.listen)lsStart();else lsStop()};
 $("infoLs").onclick=()=>{const t=$("infoLsTxt"),o=t.hidden;t.hidden=!o;$("infoLs").setAttribute("aria-expanded",o)};
 lsSet(S.listen?"Нажми на экран, чтобы включить прослушку":"Прослушка выключена","");
 
-const PIP="documentPictureInPicture" in window;
-function shown(list){const a=Array.isArray(list)?POINTS.filter(p=>list.includes(p.id)):[];return a.length?a:POINTS.filter(p=>p.wide)}
-if(!Array.isArray(S.showPage))S.showPage=S.onlyOver?["overdrive"]:POINTS.map(p=>p.id);
-if(!Array.isArray(S.showPip))S.showPip=S.pipAll?POINTS.map(p=>p.id):["overdrive"];
-function active(id){return S.showPage.includes(id)||(PIP&&S.showPip.includes(id))}
-/* пары стоят рядом, одиночки собираются по двое, последний одиночка — на всю ширину */
-function rowsOf(vis){
-  const rows=[];let solo=null;
-  for(const p of vis){
-    if(p.wide){rows.push([p]);continue}
-    const pair=vis.filter(q=>q.type===p.type);
-    if(pair.length===2){if(pair[0]===p)rows.push(pair);continue}
-    if(solo){solo.push(p);solo=null}else{solo=[p];rows.push(solo)}
+function shown(list){const a=POINTS.filter(p=>list.includes(p.id));return a.length?a:[POINTS.find(p=>p.wide)]}
+/* Расстановка зависит только от выбранных дропов, а не от размера окна: при уменьшении карточки
+   лишь становятся мельче. У каждого вида свой ряд, левые на левой половине, правые на правой. */
+const SPLIT=[[],[1],[2],[3],[2,2],[3,2],[3,3],[4,3]],HALF=12;
+function layout(vis){
+  const cells=[],over=vis.filter(p=>p.wide),rest=vis.filter(p=>!p.wide);
+  const two=over.length===2||(rest.some(p=>p.side==="left")&&rest.some(p=>p.side==="right"));
+  let y=1,most=1;
+  for(const ty of new Set(rest.map(p=>p.type))){
+    const by=["left","right"].map(s=>rest.filter(p=>p.type===ty&&p.side===s)),h=Math.max(...by.map(a=>SPLIT[a.length].length));
+    by.forEach((a,side)=>{
+      const lines=SPLIT[a.length];let k=0;
+      lines.forEach((n,i)=>{most=Math.max(most,n);for(let j=0;j<n;j++)cells.push({p:a[k++],y:y+i,h:i===lines.length-1?h-i:1,x:(two&&side?HALF+2:1)+j*HALF/n,w:HALF/n})});
+    });
+    y+=h;
   }
-  return rows;
+  if(over.length===1)cells.push({p:over[0],y,h:1,x:1,w:two?2*HALF+1:HALF});
+  else over.forEach((p,i)=>cells.push({p,y,h:1,x:i?HALF+2:1,w:HALF}));
+  return {cells,two,rows:over.length?y:y-1,most};
 }
 function applyShow(){
-  const vis=shown(pipW?S.showPip:S.showPage),rows=rowsOf(vis);
-  POINTS.forEach(p=>{EL[p.id].style.display=vis.includes(p)?"":"none";if(!active(p.id))T[p.id].end=null});
-  rows.forEach((r,y)=>r.forEach((p,x)=>{EL[p.id].style.gridRow=String(y+1);EL[p.id].style.gridColumn=r.length===1?"1 / span 2":String(x+1)}));
-  grid.style.gridTemplateRows=`repeat(${rows.length},minmax(0,1fr))`;
-  grid.classList.toggle("fit",!!pipW||vis.length<POINTS.length);
+  const vis=shown(pipW?S.showPip:S.showPage),L=layout(vis);
+  POINTS.forEach(p=>{const el=EL[p.id];el.style.display=vis.includes(p)?"":"none";el.children[0].innerHTML=`<span class="full">${p.label}</span><span class="num">${many(p)?p.n:""}</span>`;if(!active(p.id))T[p.id].end=null});
+  for(const c of L.cells){const s=EL[c.p.id].style;s.gridRow=c.y+" / span "+c.h;s.gridColumn=c.x+" / span "+c.w}
+  const side=`repeat(${HALF},minmax(0,1fr))`;
+  grid.style.gridTemplateColumns=L.two?`${side} ${L.most>1?6:0}px ${side}`:side;
+  grid.style.gridTemplateRows=`repeat(${L.rows},minmax(0,1fr))`;
+  grid.classList.toggle("fit",!!pipW||vis.length!==FIRST.length||vis.some(p=>p.n>1));
 }
-const HINT=PIP?"«Страница» — что видно здесь, «Окно» — что видно в маленьком окошке. Где нет ни одной галочки, тот дроп выключен: на слово не отвечает и не пикает.":"«Страница» — что видно здесь. Без этой галочки дроп выключен: на слово не отвечает и не пикает. «Окно» — для маленького окошка, оно есть только на компьютере в Chrome или Edge.";
+let showTab="showPage";
+const HINT={showPage:"Что видно на этой странице. Дроп без галочки"+(PIP?" и здесь, и в «Окне»":"")+" выключен: на слово не отвечает и не пикает.",
+  showPip:PIP?"Что видно в маленьком окошке поверх игры.":"Что видно в маленьком окошке. Оно есть только на компьютере в Chrome или Edge."};
 function drawShow(){
-  $("showHint").textContent=HINT;
-  $("show").innerHTML='<div class="sr hd"><span>Дроп</span><span>Страница</span><span class="w">Окно</span></div>'+[POINTS[8],...POINTS.slice(0,8)].map(p=>`<div class="sr"><span style="color:${TYPES[p.type].color}">${p.label}</span>`+[["showPage",""],["showPip","w"]].map(([k,c])=>`<label class="${c}"><input type="checkbox" data-l="${k}" data-id="${p.id}" ${S[k].includes(p.id)?"checked":""} aria-label="${p.label}: ${k==="showPage"?"страница":"окно"}"></label>`).join("")+"</div>").join("");
+  $("showHint").textContent=HINT[showTab];
+  const group=(c,top)=>`<div class="gr${top?" top":""}"><span style="color:${TYPES[c[0].type].color}">${c[0].base}</span><div class="ch">${c.map(p=>`<label>${p.n}<input type="checkbox" data-id="${p.id}" ${S[showTab].includes(p.id)?"checked":""} aria-label="${p.base} ${p.n}"></label>`).join("")}</div></div>`;
+  const of=(ty,side)=>POINTS.filter(p=>p.type===ty&&p.side===side);
+  $("show").innerHTML=`<div class="tabs">${[["showPage","Страница"],["showPip","Окно"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===showTab}">${n}</button>`).join("")}</div>`+
+    group(of("overdrive","center"),false)+["heal","speed","armor","dd"].map(ty=>group(of(ty,"left"),true)+group(of(ty,"right"),false)).join("");
 }
+$("show").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){showTab=b.dataset.tab;drawShow()}});
 $("show").addEventListener("change",e=>{
-  const c=e.target,k=c.dataset.l;if(!k)return;
-  const n=c.checked?[...S[k],c.dataset.id]:S[k].filter(i=>i!==c.dataset.id);
-  if(!n.length){c.checked=true;$("showHint").textContent="Хотя бы одна галочка в столбике должна остаться.";return}
-  S[k]=n;$("showHint").textContent=HINT;applyShow();save();if(lsRun)lsOk();
+  const c=e.target,id=c.dataset.id;if(!id)return;
+  const n=c.checked?[...S[showTab],id]:S[showTab].filter(i=>i!==id);
+  if(!n.length){c.checked=true;$("showHint").textContent="Хотя бы одна галочка должна остаться.";return}
+  S[showTab]=n;$("showHint").textContent=HINT[showTab];applyShow();drawWords();save();if(lsRun)lsOk();
 });
-drawShow();
+drawShow();drawWords();
 /* ---------- экран не гаснет ---------- */
 let lock=null;
 async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
@@ -576,7 +626,11 @@ snd.onclick=()=>{S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catc
 drawSnd();
 
 /* ---------- маленькое окно поверх всех окон ---------- */
-function winSize(){const v=shown(S.showPip);return v.length===1?{width:240,height:270}:{width:300,height:Math.min(720,40+rowsOf(v).length*130)}}
+function winSize(){
+  const v=shown(S.showPip);if(v.length===1)return{width:240,height:270};
+  const L=layout(v);
+  return{width:Math.min(620,Math.max(240,(L.two?2:1)*L.most*110)),height:Math.min(720,20+L.rows*120)};
+}
 async function pipOpen(){
   if(pipW){pipW.close();return}
   let w;
