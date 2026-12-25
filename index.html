@@ -21,15 +21,6 @@ header button{background:var(--card);color:var(--ink);border:0;border-radius:10p
 #stage .away{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--card);border-radius:16px;color:var(--dim);font-size:18px}
 #grid{min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px}
 #grid .c.wide{grid-row:5;grid-column:1 / span 2}
-#words details{background:#0b0e13;border:2px solid #2b3340;border-radius:10px;margin:6px 0}
-#words details[open]{border-color:#3d4a5c}
-#words summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;font-size:16px;font-weight:600}
-#words summary::-webkit-details-marker{display:none}
-#words summary em{font-style:normal;font-weight:500;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#words summary em.has{color:#7dff9b}
-#words summary::after{content:"▾";color:var(--dim);flex:none}
-#words details[open] summary::after{content:"▴"}
-#words .wb{padding:0 12px 6px}
 #words .w5{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
 #set #words .w5 input.tx{width:100%}
 #set input.tx{width:150px;font:600 18px Rubik,sans-serif;background:#171c24;color:var(--ink);border:2px solid #2b3340;border-radius:10px;padding:8px;text-align:center}
@@ -116,6 +107,28 @@ body.pip #grid .c{margin:0 2px}
 #show .ch{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 #set #show .ch label{flex-direction:column;justify-content:center;gap:2px;padding:4px 0 6px;font-size:13px;color:var(--dim);cursor:pointer}
 #set #show .ch input{margin:0}
+#set #show .ch label.set{color:#7dff9b;font-weight:700}
+#set #show .ch label.set input{outline:2px solid #3ddc84;outline-offset:2px;border-radius:5px;box-shadow:0 0 9px #3ddc84}
+#words .gr{padding:8px 0 6px}
+#words .gr.top{border-top:1px solid #2b3340}
+#words .gr>span{display:block;font-size:16px;font-weight:700;margin-bottom:6px}
+#words .nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#set #words .nums button{margin:0;padding:0;min-height:42px;border:2px solid #2b3340;border-radius:10px;background:#0b0e13;color:var(--ink);font-size:16px}
+#set #words .nums button.off{color:#5a6473;border-style:dashed}
+#set #words .nums button.set{border:2px solid #3ddc84;color:#7dff9b;box-shadow:0 0 9px rgba(61,220,132,.65)}
+#set #words .nums button[aria-expanded=true]{background:#2d6cff;color:#fff}
+#words .ed{margin-top:10px;padding:12px;border:2px solid #2d6cff;border-radius:12px;background:#0f131a}
+#words .ed h3{margin:0 0 4px;font-size:17px}
+#set #words .ed p{margin:0 0 8px}
+#set #words .ed p.good{color:#7dff9b}
+#set #words .ed p.warn{color:#ffb12e}
+#set #words .ed p:empty{display:none}
+#set #words .ed .w5 input{font-size:16px;font-weight:500;padding:0 8px;min-width:0;width:100%;min-height:40px}
+@media (max-width:520px){#set #words .ed .w5{grid-template-columns:1fr}}
+#words .ed .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+#set #words .ed .bt button{margin:0;min-height:42px;font-size:15px;background:#2a3445}
+#set #words .ed button.on{min-height:42px;margin:0 0 8px;font-size:15px}
+#set #fillAll{margin:4px 0 6px;background:#1c5c38}
 #set #showHint{margin:8px 0 14px}
 @media (max-width:520px){header{gap:6px}header h1{display:none}header button{flex:1 1 auto;min-width:max-content;padding:0 8px;font-size:13px}#mic{flex:1 1 60px;padding:0 6px}}
 </style>
@@ -141,9 +154,11 @@ body.pip #grid .c{margin:0 2px}
     <div id="show"></div>
     <p id="showHint"></p>
     <h2 class="hi">Слова для дропов <button type="button" class="info" id="infoLs" aria-expanded="false" aria-label="Что это">i</button></h2>
-    <p id="infoLsTxt" class="infotxt" hidden>Здесь только те дропы, что отмечены галочками. Нажмите на дроп — он раскроется. Впишите слово, которое его запускает (до десяти слов, например «овер», «оверка», «опы» — сработает любое), и что сказать в ответ. Страница всё время слушает микрофон: скажете слово — таймер этого дропа пойдёт сам. Речь распознаёт браузер (в Chrome — через Google). Страница должна быть открыта. Если прослушка выключится сама, нажмите на экран — она включится снова.</p>
+    <p id="infoLsTxt" class="infotxt" hidden>Нажмите на номер — откроются слова этого дропа. Впишите до десяти слов: сработает любое. <b>Зелёная рамка</b> — слова уже есть. <b>Пунктир</b> — дроп не отмечен в «Что показывать», поэтому на слово не ответит. Слова у всех дропов должны быть разные, проще всего говорить с номером: «левая аптека два».<br>Страница всё время слушает микрофон: скажете слово — таймер этого дропа пойдёт сам. Речь распознаёт браузер (в Chrome — через Google). Страница должна быть открыта. Если прослушка выключится сама, нажмите на экран — она включится снова.</p>
     <label>Всегда слушать <input type="checkbox" id="lsOn"></label>
     <label>Говорить при нажатии <input type="checkbox" id="sayStart"></label>
+    <p id="wSum"></p>
+    <button type="button" id="fillAll">Подставить слова отмеченным, где пусто</button>
     <div id="words"></div>
     <p id="lsState"></p>
     <h2 class="hi">Сказать голосом за, сек <button type="button" class="info" id="infoVoice" aria-expanded="false" aria-label="Что это">i</button></h2>
@@ -442,7 +457,7 @@ let lsRun=false,lsNeedTap=false,lsTimer=null;const lsFired=new Set(),lsLast={};
 const norm=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ").replace(/\s+/g," ").trim();
 function lsSet(t,cls){const p=$("lsState");if(p){p.textContent=t;p.style.color=cls==="good"?"#7dff9b":cls==="bad"?"#ff7b7b":""}}
 function wordList(){return POINTS.filter(p=>active(p.id)).map(p=>S.words[p.id]&&S.words[p.id].w).filter(Boolean).map(w=>"«"+w+"»").join(", ")}
-function lsOk(){const l=wordList();lsSet(l?"Слушаю: "+l+" ✓":"Слушаю, но слов нет — впиши слово у дропа","good")}
+function lsOk(){const on=POINTS.filter(p=>active(p.id)&&hasW(p.id)),l=wordList();lsSet(!l?"Слушаю, но слов нет — впиши слово у дропа":on.length>3?"Слушаю ✓ Дропов со словами: "+on.length:"Слушаю: "+l+" ✓","good")}
 const NUM={};[["один","одна","одно","первый","первая","первое","первую"],["два","две","второй","вторая","второе","вторую"],["три","третий","третья","третье","третью"],["четыре","четвертый","четвертая","четвертое","четвертую"],["пять","пятый","пятая","пятое","пятую"],["шесть","шестой","шестая","шестое","шестую"],["семь","седьмой","седьмая","седьмое","седьмую"]].forEach((a,i)=>{NUM[i+1]=i+1;a.forEach(w=>NUM[w]=i+1)});
 const nn=s=>norm(s).split(" ").map(w=>NUM[w]||w).join(" ");
 function lsHear(text,fin){
@@ -491,23 +506,67 @@ function lsStop(){
   lsSet("Прослушка выключена","");
 }
 document.addEventListener("pointerup",()=>{if(S.listen&&(lsNeedTap||!lsRun))lsStart()},true);
+function wordsOf(id){return String((S.words[id]&&S.words[id].w)||"").split(",").map(s=>s.trim()).filter(Boolean)}
+function hasW(id){return wordsOf(id).length>0}
+/* готовые слова: у первого без номера и с номером, у остальных с номером */
+const HELP={heal:["аптека","хилка","хил"],speed:["ускорение","скорость","спид"],armor:["броня","дашка"],dd:["дд","урон"]};
+const SEX={"аптека":"f","хилка":"f","хил":"m","ускорение":"n","скорость":"f","спид":"m","броня":"f","дашка":"f","дд":"f","урон":"m"};
+function helpFor(p){
+  if(p.wide)return p.n===1?["овер","оверка","овердрайв"]:["второй овер","овер 2","вторая оверка","второй овердрайв"];
+  const a=p.side==="left"?{f:"левая",m:"левый",n:"левое"}:{f:"правая",m:"правый",n:"правое"},b=HELP[p.type].map(w=>a[SEX[w]]+" "+w);
+  return p.n===1?[...b,...b.map(w=>w+" 1")]:b.map(w=>w+" "+p.n);
+}
+/* кто ещё пользуется таким словом */
+function clash(id){
+  for(const w of wordsOf(id))for(const q of POINTS)if(q.id!==id&&wordsOf(q.id).some(v=>nn(v)===nn(w)))return "Слово «"+w+"» уже стоит у «"+q.base+" "+q.n+"» — запустятся оба. Лучше поменять.";
+  return "";
+}
+let wOpen=null;
+function fillWords(p){
+  const o=S.words[p.id]||(S.words[p.id]={w:"",say:""}),have=wordsOf(p.id),busy=new Set(POINTS.filter(q=>q.id!==p.id).flatMap(q=>wordsOf(q.id).map(nn)));
+  for(const w of helpFor(p))if(have.length<10&&!have.some(h=>nn(h)===nn(w))&&!busy.has(nn(w)))have.push(w);
+  o.w=have.join(", ");
+}
+function markWords(){
+  $("words").querySelectorAll(".nums button").forEach(b=>{const id=b.dataset.id,h=hasW(id);b.className=(h?"set":"")+(active(id)?"":" off");b.setAttribute("aria-expanded",id===wOpen);b.setAttribute("aria-label",b.dataset.name+(h?", слова есть":", слов нет"))});
+  $("show").querySelectorAll("input[data-id]").forEach(i=>i.parentNode.classList.toggle("set",hasW(i.dataset.id)));
+  const on=POINTS.filter(p=>active(p.id)),ok=on.filter(p=>hasW(p.id)).length;
+  $("wSum").textContent="Отмечено дропов: "+on.length+", со словами: "+ok+(ok===on.length?" ✓":"");
+  $("fillAll").hidden=ok===on.length;
+  const ed=$("words").querySelector(".ed");if(!ed)return;
+  const n=wordsOf(wOpen).length,say=String((S.words[wOpen]&&S.words[wOpen].say)||"").trim(),st=ed.querySelector(".st");
+  st.textContent=n?"✓ Заполнено. Слов: "+n+(say?", ответ: «"+say+"»":", без ответа"):"Слов пока нет — впиши хотя бы одно";st.className="st"+(n?" good":"");
+  ed.querySelector(".cl").textContent=clash(wOpen);
+  ed.querySelector(".sy").textContent=say&&!S.sayStart?"Чтобы ответ звучал, включи выше «Говорить при нажатии».":"";
+}
 function drawWords(){
-  const box=$("words"),open=new Set([...box.querySelectorAll("details[open]")].map(d=>d.dataset.id));
-  const on=POINTS.filter(p=>active(p.id)),order=[...on.filter(p=>p.wide),...on.filter(p=>!p.wide)];
-  box.innerHTML=order.map(p=>`<details data-id="${p.id}"${open.has(p.id)?" open":""}><summary><span style="color:${TYPES[p.type].color}">${p.label}</span><em></em></summary><div class="wb"><p style="margin:8px 0 2px">Слова, на которые запускается (сработает любое):</p><div class="w5">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<input class="tx" type="text" data-k="w" data-i="${i}" maxlength="30" autocomplete="off" placeholder="слово ${i+1}" aria-label="${p.label}, слово ${i+1}">`).join("")}</div><label>Какое слово сказать <input class="tx" type="text" data-k="say" maxlength="40" autocomplete="off" placeholder="${p.say}, 84"></label></div></details>`).join("");
-  order.forEach(p=>{const d=box.querySelector(`details[data-id="${p.id}"]`),o=S.words[p.id]||{};const ws=String(o.w||"").split(",").map(s=>s.trim()).filter(Boolean);d.querySelectorAll('[data-k="w"]').forEach((x,i)=>x.value=ws[i]||"");d.querySelector('[data-k="say"]').value=o.say||"";drawSum(p.id)});
+  const of=(ty,side)=>POINTS.filter(p=>p.type===ty&&p.side===side);
+  const groups=[of("overdrive","center"),...["heal","speed","armor","dd"].flatMap(ty=>[of(ty,"left"),of(ty,"right")])];
+  $("words").innerHTML=groups.map((g,i)=>{
+    const p=g.find(q=>q.id===wOpen),color=TYPES[g[0].type].color;
+    return `<div class="gr${i%2?" top":""}"><span style="color:${color}">${g[0].base}</span><div class="nums">${g.map(q=>`<button type="button" data-id="${q.id}" data-name="${q.base} ${q.n}">${q.n}</button>`).join("")}</div>`+
+      (p?`<div class="ed"><h3 style="color:${color}">${p.base} ${p.n}</h3><p class="st"></p>${active(p.id)?"":`<p class="warn">Этот дроп не отмечен в «Что показывать» и на слово не ответит.</p><button type="button" class="on" data-do="on">Включить этот дроп</button>`}<p class="cl warn"></p><div class="w5">${Array.from({length:10},(_,k)=>`<input class="tx" type="text" data-k="w" maxlength="30" autocomplete="off" placeholder="слово ${k+1}" aria-label="${p.base} ${p.n}, слово ${k+1}">`).join("")}</div><label>Что сказать в ответ <input class="tx" type="text" data-k="say" maxlength="40" autocomplete="off" placeholder="можно пусто"></label><p class="sy warn"></p><div class="bt"><button type="button" data-do="help">Подсказать слова</button><button type="button" data-do="clear">Очистить</button></div></div>`:"")+"</div>";
+  }).join("");
+  if(wOpen){const ws=wordsOf(wOpen),ed=$("words").querySelector(".ed");ed.querySelectorAll('[data-k="w"]').forEach((e,i)=>e.value=ws[i]||"");ed.querySelector('[data-k="say"]').value=(S.words[wOpen]&&S.words[wOpen].say)||""}
+  markWords();
 }
-function drawSum(id){
-  const d=$("words").querySelector(`details[data-id="${id}"]`);if(!d)return;
-  const o=S.words[id]||{},em=d.querySelector("summary em");em.textContent=o.w?o.w:"нет слова";em.className=o.w?"has":"";
-}
-$("words").addEventListener("input",e=>{
-  const inp=e.target.closest("input[data-k]");if(!inp)return;
-  const id=inp.closest("details").dataset.id,k=inp.dataset.k;
-  const o=S.words[id]||(S.words[id]={w:"",say:""});
-  if(k==="w")o.w=[...inp.closest("details").querySelectorAll('[data-k="w"]')].map(x=>x.value.replace(/,/g," ").trim()).filter(Boolean).join(", ");else o.say=inp.value;
-  save();drawSum(id);if(lsRun)lsOk();
+$("words").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.id){wOpen=b.dataset.id===wOpen?null:b.dataset.id;drawWords();return}
+  const p=POINTS.find(q=>q.id===wOpen);
+  if(b.dataset.do==="help")fillWords(p);
+  else if(b.dataset.do==="clear")S.words[wOpen]={w:"",say:""};
+  else if(b.dataset.do==="on"){S.showPage=[...S.showPage,wOpen];applyShow();drawShow()}
+  save();drawWords();if(lsRun)lsOk();
 });
+$("words").addEventListener("input",e=>{
+  const inp=e.target.closest("input[data-k]");if(!inp||!wOpen)return;
+  const o=S.words[wOpen]||(S.words[wOpen]={w:"",say:""});
+  if(inp.dataset.k==="w")o.w=[...$("words").querySelectorAll('[data-k="w"]')].map(i=>i.value.replace(/,/g," ").trim()).filter(Boolean).join(", ");else o.say=inp.value;
+  save();markWords();if(lsRun)lsOk();
+});
+$("fillAll").onclick=()=>{POINTS.filter(p=>active(p.id)&&!hasW(p.id)).forEach(fillWords);save();drawWords();if(lsRun)lsOk()};
+$("sayStart").addEventListener("change",()=>{S.sayStart=$("sayStart").checked;save();markWords()});
 $("lsOn").checked=!!S.listen;
 $("lsOn").onchange=()=>{S.listen=$("lsOn").checked;save();if(S.listen)lsStart();else lsStop()};
 $("infoLs").onclick=()=>{const t=$("infoLsTxt"),o=t.hidden;t.hidden=!o;$("infoLs").setAttribute("aria-expanded",o)};
@@ -547,7 +606,7 @@ const HINT={showPage:"Что видно на этой странице. Дроп
   showPip:PIP?"Что видно в маленьком окошке поверх игры.":"Что видно в маленьком окошке. Оно есть только на компьютере в Chrome или Edge."};
 function drawShow(){
   $("showHint").textContent=HINT[showTab];
-  const group=(c,top)=>`<div class="gr${top?" top":""}"><span style="color:${TYPES[c[0].type].color}">${c[0].base}</span><div class="ch">${c.map(p=>`<label>${p.n}<input type="checkbox" data-id="${p.id}" ${S[showTab].includes(p.id)?"checked":""} aria-label="${p.base} ${p.n}"></label>`).join("")}</div></div>`;
+  const group=(c,top)=>`<div class="gr${top?" top":""}"><span style="color:${TYPES[c[0].type].color}">${c[0].base}</span><div class="ch">${c.map(p=>`<label class="${hasW(p.id)?"set":""}">${p.n}<input type="checkbox" data-id="${p.id}" ${S[showTab].includes(p.id)?"checked":""} aria-label="${p.base} ${p.n}"></label>`).join("")}</div></div>`;
   const of=(ty,side)=>POINTS.filter(p=>p.type===ty&&p.side===side);
   $("show").innerHTML=`<div class="tabs">${[["showPage","Страница"],["showPip","Окно"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===showTab}">${n}</button>`).join("")}</div>`+
     group(of("overdrive","center"),false)+["heal","speed","armor","dd"].map(ty=>group(of(ty,"left"),true)+group(of(ty,"right"),false)).join("");
